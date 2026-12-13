@@ -21,13 +21,76 @@ button, label, input, textarea { touch-action: manipulation; }
 #app { height: 100vh; height: 100dvh; }
 /* iOS nagyít, ha egy beviteli mező betűmérete 16px alatti */
 input, textarea { font-size: 16px !important; }
-.boot { margin: 0; padding: calc(40px + env(safe-area-inset-top)) 24px 24px; font: 16px/1.5 -apple-system, system-ui, sans-serif; color: #26294F; text-align: center; }
+.boot { margin: 0; padding: calc(40px + env(safe-area-inset-top)) 24px 24px; font: 16px/1.5 -apple-system, system-ui, sans-serif; color: #6A1F33; text-align: center; }
 </style>
 </head>
 <body>
 <div id="app"><p class="boot">Betöltés…</p></div>
 <template id="tpl">
 <div style="width: 100%; max-width: 480px; margin: 0 auto; height: 100%; box-sizing: border-box; display: flex; flex-direction: column; overflow: hidden; position: relative; background: {{t.bg}}; color: {{t.text}}; font-family: {{t.bodyFont}}; font-size: 15px; position: relative">
+
+  <sc-if value="{{privacyOpen}}" hint-placeholder-val="{{false}}">
+    <div style="position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: 30; box-sizing: border-box; overflow-y: auto; background: {{t.bg}}; padding: 56px 20px 28px; display: flex; flex-direction: column; gap: 14px">
+      <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
+        <h1 style="margin: 0; font-family: {{t.headFont}}; font-weight: {{t.headWeight}}; font-size: 28px; line-height: 1.15; color: {{t.primary}}">Adatvédelmi címke</h1>
+        <button type="button" onClick="{{closePrivacy}}" aria-label="Bezárás" style="width: 44px; height: 44px; flex-shrink: 0; border: 1px solid {{t.border}}; border-radius: 50%; background: {{t.surface}}; color: {{t.text}}; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+      </div>
+      <p style="margin: 0; font-size: 15px; line-height: 1.5; color: {{t.text}}">Röviden: mit tárolunk rólad, ki látja, és mit nem teszünk soha.</p>
+      <section style="background: {{t.surface}}; border: 1px solid {{t.border}}; border-radius: {{t.radius}}; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+        <h2 style="margin: 0; font-size: 12px; font-weight: 600; letter-spacing: {{t.sectionSpacing}}; text-transform: uppercase; color: {{t.muted}}">Amit soha nem teszünk</h2>
+        <sc-for list="{{labelNever}}" as="ln" hint-placeholder-count="4">
+          <div style="display: flex; gap: 10px; align-items: flex-start">
+            <span aria-hidden="true" style="width: 8px; height: 8px; flex-shrink: 0; margin-top: 7px; border-radius: 50%; background: {{t.primary}}"></span>
+            <span style="font-size: 14px; line-height: 1.45; color: {{t.text}}">{{ln.text}}</span>
+          </div>
+        </sc-for>
+      </section>
+      <h2 style="margin: 0; font-size: 12px; font-weight: 600; letter-spacing: {{t.sectionSpacing}}; text-transform: uppercase; color: {{t.muted}}; margin-top: 4px">Mit tárolunk, és ki látja</h2>
+      <sc-for list="{{labelRows}}" as="lr" hint-placeholder-count="5">
+        <section style="background: {{t.surface}}; border: 1px solid {{t.border}}; border-radius: {{t.radius}}; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px">
+          <span style="font-size: 15px; font-weight: 600; color: {{t.text}}">{{lr.title}}</span>
+          <span style="font-size: 13px; line-height: 1.45; color: {{t.muted}}">{{lr.what}}</span>
+          <div style="display: flex; gap: 8px; font-size: 13px; line-height: 1.45"><span style="flex: 0 0 64px; color: {{t.muted}}">Ki látja</span><span style="color: {{t.text}}">{{lr.who}}</span></div>
+          <div style="display: flex; gap: 8px; font-size: 13px; line-height: 1.45"><span style="flex: 0 0 64px; color: {{t.muted}}">Meddig</span><span style="color: {{t.text}}">{{lr.keep}}</span></div>
+        </section>
+      </sc-for>
+      <section style="background: {{t.surface}}; border: 1px solid {{t.border}}; border-radius: {{t.radius}}; padding: 16px; display: flex; flex-direction: column; gap: 8px">
+        <h2 style="margin: 0; font-size: 12px; font-weight: 600; letter-spacing: {{t.sectionSpacing}}; text-transform: uppercase; color: {{t.muted}}">Kik segítenek a működésben</h2>
+        <sc-for list="{{labelVendors}}" as="lv" hint-placeholder-count="4">
+          <div style="display: flex; flex-direction: column; gap: 2px">
+            <span style="font-size: 14px; font-weight: 600; color: {{t.text}}">{{lv.name}}</span>
+            <span style="font-size: 13px; line-height: 1.45; color: {{t.muted}}">{{lv.what}}</span>
+          </div>
+        </sc-for>
+      </section>
+      <p style="margin: 0; padding: 12px 14px; border-radius: 12px; background: {{t.accentSoft}}; font-size: 13px; line-height: 1.45; color: {{t.text}}">A jogaid egy helyen: Mappám › Adataim. Ott tudod visszavonni a hozzájárulásaidat, kérni a fiókod törlését, a Hozzáférések fülön pedig egy csomagban letölteni az adataidat.</p>
+      <p style="margin: 0; font-size: 12px; line-height: 1.45; color: {{t.muted}}">Ez a címke összefoglaló. A teljes szöveg: [adatkezelési tájékoztató]. A vállalásokat az élesítés előtt adatvédelmi és jogi tanácsadóval véglegesítjük.</p>
+      <button type="button" onClick="{{closePrivacy}}" style="min-height: 50px; border: none; border-radius: {{t.btnRadius}}; background: {{t.primary}}; color: #FFFFFF; font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer; padding: 0 20px">Rendben</button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{whereOpen}}" hint-placeholder-val="{{false}}">
+    <div style="position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: 30; box-sizing: border-box; overflow-y: auto; background: {{t.bg}}; padding: 56px 20px 28px; display: flex; flex-direction: column; gap: 14px">
+      <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
+        <h1 style="margin: 0; font-family: {{t.headFont}}; font-weight: {{t.headWeight}}; font-size: 28px; line-height: 1.15; color: {{t.primary}}">Hol találom?</h1>
+        <button type="button" onClick="{{closeWhere}}" aria-label="Bezárás" style="width: 44px; height: 44px; flex-shrink: 0; border: 1px solid {{t.border}}; border-radius: 50%; background: {{t.surface}}; color: {{t.text}}; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+      </div>
+      <p style="margin: 0; font-size: 15px; line-height: 1.5; color: {{t.text}}">Az egészségügyi adataid több helyen vannak. Ez a lap megmutatja, mit hol keress: ebben az appban, vagy az állami rendszerekben.</p>
+      <sc-for list="{{whereRows}}" as="wr" hint-placeholder-count="5">
+        <section style="background: {{t.surface}}; border: 1px solid {{t.border}}; border-radius: {{t.radius}}; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px">
+          <span style="font-size: 15px; font-weight: 600; line-height: 1.35; color: {{t.text}}">{{wr.what}}</span>
+          <span style="align-self: flex-start; padding: 4px 10px; border-radius: 999px; background: {{wr.tagBg}}; color: {{wr.tagColor}}; font-size: 12px; font-weight: 600">{{wr.where}}</span>
+          <span style="font-size: 13px; line-height: 1.45; color: {{t.muted}}">{{wr.hint}}</span>
+          <sc-if value="{{wr.hasAction}}" hint-placeholder-val="{{false}}">
+            <button type="button" onClick="{{wr.onAction}}" style="min-height: 44px; align-self: flex-start; border: none; background: none; padding: 0; color: {{t.primary}}; font-family: inherit; font-size: 14px; font-weight: 600; text-decoration: underline; cursor: pointer; text-align: left">{{wr.action}}</button>
+          </sc-if>
+        </section>
+      </sc-for>
+      <p style="margin: 0; padding: 12px 14px; border-radius: 12px; background: {{t.accentSoft}}; font-size: 13px; line-height: 1.45; color: {{t.text}}">Az EESZT (Elektronikus Egészségügyi Szolgáltatási Tér) az állami adattár, az EgészségAblak ennek a mobilalkalmazása, az Egészségvonal (1812) pedig a telefonos tájékoztató. Ugyanannak a rendszernek a részei.</p>
+      <p style="margin: 0; font-size: 12px; line-height: 1.45; color: {{t.muted}}">Ez az app nem kapcsolódik az EESZT-hez: onnan semmit nem olvas ki, és oda semmit nem tölt fel. Az állami rendszerek funkciói változhatnak; ellenőrizve: [dátum].</p>
+      <button type="button" onClick="{{closeWhere}}" style="min-height: 50px; border: none; border-radius: {{t.btnRadius}}; background: {{t.primary}}; color: #FFFFFF; font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer; padding: 0 20px">Rendben</button>
+    </div>
+  </sc-if>
 
   <sc-if value="{{isOnboard}}" hint-placeholder-val="{{false}}">
     <div style="position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: 20; box-sizing: border-box; overflow-y: auto; background: {{t.bg}}; padding: 64px 24px 32px; display: flex; flex-direction: column; gap: 18px">
@@ -40,6 +103,7 @@ input, textarea { font-size: 16px !important; }
         <div style="display: flex; flex-direction: column; gap: 10px">
           <button type="button" onClick="{{obRegister}}" style="min-height: 50px; border: none; border-radius: {{t.btnRadius}}; background: {{t.primary}}; color: #FFFFFF; font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer; padding: 0 20px">{{L.register}}</button>
           <button type="button" onClick="{{obLogin}}" style="min-height: 48px; border: 1px solid {{t.primary}}; border-radius: {{t.btnRadius}}; background: transparent; color: {{t.primary}}; font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer; padding: 0 20px">{{L.login}}</button>
+          <button type="button" onClick="{{openPrivacy}}" style="min-height: 44px; border: none; background: none; padding: 0 4px; color: {{t.primary}}; font-family: inherit; font-size: 14px; font-weight: 600; text-decoration: underline; cursor: pointer">{{L.privacyLink}}</button>
           <p style="margin: 6px 0 0; font-size: 12px; line-height: 1.45; text-align: center; color: {{t.muted}}">{{L.proto}}</p>
           <div style="display: flex; justify-content: center; gap: 8px">
             <sc-for list="{{langs}}" as="lng" hint-placeholder-count="2">
@@ -188,6 +252,56 @@ input, textarea { font-size: 16px !important; }
   </header>
 
   <main style="flex: 1 1 auto; min-height: 0; position: relative">
+
+    <sc-if value="{{isDiary}}" hint-placeholder-val="{{false}}">
+      <div style="height: 100%; overflow-y: auto; box-sizing: border-box; padding: 22px 20px 28px; display: flex; flex-direction: column; gap: 14px">
+        <div style="display: flex; align-items: center; gap: 12px">
+          <button type="button" onClick="{{closeDiary}}" aria-label="Vissza a kezdőlapra" style="width: 44px; height: 44px; flex-shrink: 0; border: 1px solid {{t.border}}; border-radius: 50%; background: {{t.surface}}; color: {{t.text}}; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></button>
+          <h1 style="margin: 0; font-family: {{t.headFont}}; font-weight: {{t.headWeight}}; font-size: {{t.titleSize}}; letter-spacing: {{t.titleSpacing}}; line-height: 1.15; color: {{t.primary}}">Tünetnapló</h1>
+        </div>
+        <p style="margin: 0; font-size: 14px; line-height: 1.5; color: {{t.muted}}">Hetente egyszer elég kitölteni. A napló nem állít fel diagnózist és nem ad tanácsot: abban segít, hogy a viziten pontosan el tudd mondani, mit tapasztaltál.</p>
+        <section style="background: {{t.surface}}; border: 1px solid {{t.border}}; border-radius: {{t.radius}}; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+          <h2 style="margin: 0; font-size: 12px; font-weight: 600; letter-spacing: {{t.sectionSpacing}}; text-transform: uppercase; color: {{t.muted}}">Az elmúlt hét</h2>
+          <sc-for list="{{diarySymptoms}}" as="ds" hint-placeholder-count="6">
+            <div style="display: flex; flex-direction: column; gap: 6px">
+              <span style="font-size: 14px; font-weight: 600; color: {{t.text}}">{{ds.label}}</span>
+              <div role="group" aria-label="{{ds.label}}" style="display: flex; gap: 6px"><button type="button" onClick="{{ds.on0}}" aria-pressed="{{ds.p0}}" style="flex: 1 1 0; min-height: 44px; border-radius: 10px; border: 1px solid {{ds.b0}}; background: {{ds.bg0}}; color: {{ds.c0}}; font-family: inherit; font-size: 13px; font-weight: {{ds.w0}}; cursor: pointer; padding: 0 2px">Nincs</button><button type="button" onClick="{{ds.on1}}" aria-pressed="{{ds.p1}}" style="flex: 1 1 0; min-height: 44px; border-radius: 10px; border: 1px solid {{ds.b1}}; background: {{ds.bg1}}; color: {{ds.c1}}; font-family: inherit; font-size: 13px; font-weight: {{ds.w1}}; cursor: pointer; padding: 0 2px">Enyhe</button><button type="button" onClick="{{ds.on2}}" aria-pressed="{{ds.p2}}" style="flex: 1 1 0; min-height: 44px; border-radius: 10px; border: 1px solid {{ds.b2}}; background: {{ds.bg2}}; color: {{ds.c2}}; font-family: inherit; font-size: 13px; font-weight: {{ds.w2}}; cursor: pointer; padding: 0 2px">Közepes</button><button type="button" onClick="{{ds.on3}}" aria-pressed="{{ds.p3}}" style="flex: 1 1 0; min-height: 44px; border-radius: 10px; border: 1px solid {{ds.b3}}; background: {{ds.bg3}}; color: {{ds.c3}}; font-family: inherit; font-size: 13px; font-weight: {{ds.w3}}; cursor: pointer; padding: 0 2px">Erős</button></div>
+            </div>
+          </sc-for>
+          <label for="hh-diary-note" style="font-size: 13px; font-weight: 600; color: {{t.text}}">Megjegyzés (nem kötelező)</label>
+          <textarea id="hh-diary-note" rows="2" value="{{diaryNote}}" onChange="{{onDiaryNote}}" style="box-sizing: border-box; width: 100%; padding: 12px 14px; border: 1px solid {{t.border}}; border-radius: 12px; background: {{t.surface}}; color: {{t.text}}; font-family: inherit; font-size: 15px; line-height: 1.5; resize: vertical"></textarea>
+          <button type="button" onClick="{{saveDiary}}" style="min-height: 50px; border: none; border-radius: {{t.btnRadius}}; background: {{t.primary}}; color: #FFFFFF; font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer; padding: 0 20px">Bejegyzés mentése</button>
+          <sc-if value="{{hasDiaryMsg}}" hint-placeholder-val="{{false}}">
+            <p role="status" style="margin: 0; padding: 12px 14px; border-radius: 12px; background: {{t.accentSoft}}; font-size: 13px; line-height: 1.45; color: {{t.text}}">{{diaryMsg}}</p>
+          </sc-if>
+        </section>
+        <section style="background: {{t.surface}}; border: 1px solid {{t.border}}; border-radius: {{t.radius}}; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+          <h2 style="margin: 0; font-size: 12px; font-weight: 600; letter-spacing: {{t.sectionSpacing}}; text-transform: uppercase; color: {{t.muted}}">Összefoglaló: {{diarySum.period}}</h2>
+          <sc-for list="{{diarySumRows}}" as="dr" hint-placeholder-count="3">
+            <div style="display: flex; justify-content: space-between; gap: 12px; font-size: 14px; line-height: 1.4"><span style="color: {{t.text}}">{{dr.label}}</span><span style="font-weight: 600; text-align: right; color: {{t.text}}">{{dr.value}}</span></div>
+          </sc-for>
+          <span style="font-size: 12px; line-height: 1.45; color: {{t.muted}}">Az összefoglaló csak azt mutatja, amit te rögzítettél: hány hétből hányban jelölted a tünetet, és legfeljebb milyen erősnek.</span>
+          <sc-if value="{{diaryCanShare}}" hint-placeholder-val="{{true}}">
+            <button type="button" onClick="{{toggleDiaryShare}}" aria-pressed="{{diaryShare.pressed}}" style="width: 100%; min-height: 48px; border: none; background: transparent; padding: 4px 0; display: flex; align-items: center; gap: 12px; text-align: left; font-family: inherit; cursor: pointer">
+              <span style="width: 24px; height: 24px; flex-shrink: 0; box-sizing: border-box; border-radius: 7px; border: 2px solid {{t.primary}}; background: {{diaryShare.box}}; color: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="visibility: {{diaryShare.vis}}"><path d="M5 12.5l4.5 4.5L19 7"></path></svg></span>
+              <span style="font-size: 14px; line-height: 1.35; color: {{t.text}}">Megosztom az összefoglalót az orvosommal a vizit előtt</span>
+            </button>
+          </sc-if>
+          <span style="font-size: 12px; line-height: 1.45; color: {{t.muted}}">{{diaryShareHint}}</span>
+        </section>
+        <h2 style="margin: 0; font-size: 12px; font-weight: 600; letter-spacing: {{t.sectionSpacing}}; text-transform: uppercase; color: {{t.muted}}; margin-top: 4px">Korábbi bejegyzések</h2>
+        <div style="background: {{t.surface}}; border: 1px solid {{t.border}}; border-radius: {{t.radius}}; padding: 4px 16px; display: flex; flex-direction: column">
+          <sc-for list="{{diaryEntries}}" as="de" hint-placeholder-count="3">
+            <div style="padding: 12px 0; border-top: 1px solid {{de.divider}}; display: flex; flex-direction: column; gap: 3px">
+              <span style="font-size: 14px; font-weight: 600; color: {{t.text}}">{{de.when}}</span>
+              <span style="font-size: 13px; line-height: 1.45; color: {{t.muted}}">{{de.text}}</span>
+            </div>
+          </sc-for>
+        </div>
+        <p style="margin: 0; padding: 12px 14px; border-radius: 12px; background: {{t.accentSoft}}; font-size: 13px; line-height: 1.45; color: {{t.text}}">Erős, elhúzódó vagy a menopauza után jelentkező vérzésnél ne a naplóra hagyatkozz: kérj időpontot, vagy hívd a rendelőt a [Telefonszám] számon. Vészhelyzetben hívd a 112-t.</p>
+        <p style="margin: 0; font-size: 12px; line-height: 1.45; color: {{t.muted}}">A tünetlistát Dr. Schmek Lilian Hanna hagyja jóvá: [dátum]. Prototípus: ne írj be valódi egészségügyi adatot.</p>
+      </div>
+    </sc-if>
 
     <sc-if value="{{isHome}}" hint-placeholder-val="{{true}}">
       <div style="height: 100%; overflow-y: auto; box-sizing: border-box; padding: 22px 20px 28px; display: flex; flex-direction: column; gap: 18px">
@@ -353,6 +467,15 @@ input, textarea { font-size: 16px !important; }
             </span>
           </button>
         </section>
+
+        <sc-if value="{{showDiaryCard}}" hint-placeholder-val="{{false}}">
+          <section style="background: {{t.surface}}; border: 1px solid {{t.border}}; border-radius: {{t.radius}}; padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 8px">
+            <h2 style="margin: 0; font-size: 12px; font-weight: 600; letter-spacing: {{t.sectionSpacing}}; text-transform: uppercase; color: {{t.muted}}">Tünetnapló</h2>
+            <span style="font-size: 15px; font-weight: 600; color: {{t.text}}">{{diaryCard.title}}</span>
+            <span style="font-size: 13px; line-height: 1.45; color: {{t.muted}}">{{diaryCard.sub}}</span>
+            <button type="button" onClick="{{openDiary}}" style="min-height: 48px; border: 1px solid {{t.primary}}; border-radius: {{t.btnRadius}}; background: transparent; color: {{t.primary}}; font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer; padding: 0 20px">Napló megnyitása</button>
+          </section>
+        </sc-if>
 
         <section style="background: {{t.surface}}; border: 1px solid {{t.border}}; border-radius: {{t.radius}}; padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 8px">
           <h2 style="margin: 0; font-size: 12px; font-weight: 600; letter-spacing: {{t.sectionSpacing}}; text-transform: uppercase; color: {{t.muted}}">Értesítések</h2>
@@ -644,6 +767,12 @@ input, textarea { font-size: 16px !important; }
                   <span style="font-size: 14px; line-height: 1.35; color: {{t.text}}">Elolvastam a tájékoztatót, és beleegyezem a vizsgálatba</span>
                 </button>
               </div>
+              <sc-if value="{{prepDiary}}" hint-placeholder-val="{{false}}">
+                <button type="button" onClick="{{toggleDiaryShare}}" aria-pressed="{{diaryShare.pressed}}" style="width: 100%; min-height: 48px; border: none; background: transparent; padding: 4px 0; display: flex; align-items: center; gap: 12px; text-align: left; font-family: inherit; cursor: pointer">
+                  <span style="width: 24px; height: 24px; flex-shrink: 0; box-sizing: border-box; border-radius: 7px; border: 2px solid {{t.primary}}; background: {{diaryShare.box}}; color: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="visibility: {{diaryShare.vis}}"><path d="M5 12.5l4.5 4.5L19 7"></path></svg></span>
+                  <span style="font-size: 14px; line-height: 1.35; color: {{t.text}}">A tünetnaplóm összefoglalóját is megosztom az orvosommal</span>
+                </button>
+              </sc-if>
               <p style="margin: 0; font-size: 12px; line-height: 1.45; color: {{t.muted}}">A válaszaidat csak az orvosod látja. Prototípus: ne írj be valódi egészségügyi adatot.</p>
               <button type="button" onClick="{{sendPrep}}" disabled="{{prep.send.disabled}}" style="min-height: 50px; border: none; border-radius: {{t.btnRadius}}; background: {{prep.send.bg}}; color: {{prep.send.color}}; font-family: inherit; font-size: 15px; font-weight: 600; cursor: {{prep.send.cursor}}; padding: 0 20px">Elküldöm az orvosnak</button>
               <button type="button" onClick="{{newBooking}}" style="min-height: 48px; border: 1px solid {{t.primary}}; border-radius: {{t.btnRadius}}; background: transparent; color: {{t.primary}}; font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer; padding: 0 20px">Vissza az időpontokhoz</button>
@@ -670,6 +799,40 @@ input, textarea { font-size: 16px !important; }
     <sc-if value="{{isKb}}" hint-placeholder-val="{{false}}">
       <div style="height: 100%; overflow-y: auto; box-sizing: border-box; padding: 22px 20px 28px; display: flex; flex-direction: column; gap: 18px">
         <h1 style="margin: 0; font-family: {{t.headFont}}; font-weight: {{t.headWeight}}; font-size: {{t.titleSize}}; letter-spacing: {{t.titleSpacing}}; line-height: 1.15; color: {{t.primary}}">Tudástár</h1>
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <label for="hh-kb-search" style="font-size: 13px; font-weight: 600; color: {{t.text}}">Keresés a Tudástárban</label>
+          <input id="hh-kb-search" type="text" value="{{kbQuery}}" onChange="{{onKbQuery}}" placeholder="Pl. vashiány, szűrés, hőhullám" style="height: 46px; box-sizing: border-box; padding: 0 14px; border: 1px solid {{t.border}}; border-radius: 12px; background: {{t.surface}}; color: {{t.text}}; font-family: inherit; font-size: 15px">
+        </div>
+        <section style="background: {{t.surface}}; border: 1px solid {{t.border}}; border-radius: {{t.radius}}; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px">
+            <h2 style="margin: 0; font-size: 12px; font-weight: 600; letter-spacing: {{t.sectionSpacing}}; text-transform: uppercase; color: {{t.muted}}">Plusz tartalmak</h2>
+            <span style="padding: 4px 10px; border-radius: 999px; background: {{t.accentSoft}}; color: {{t.primary}}; font-size: 12px; font-weight: 600">{{plusTag}}</span>
+          </div>
+          <sc-for list="{{plusItems}}" as="pi" hint-placeholder-count="3">
+            <div style="display: flex; flex-direction: column; gap: 2px">
+              <span style="font-size: 14px; font-weight: 600; color: {{t.text}}">{{pi.title}}</span>
+              <span style="font-size: 13px; line-height: 1.45; color: {{t.muted}}">{{pi.text}}</span>
+            </div>
+          </sc-for>
+          <sc-if value="{{isBasic}}" hint-placeholder-val="{{true}}">
+            <button type="button" onClick="{{goPlan}}" style="min-height: 48px; border: 1px solid {{t.primary}}; border-radius: {{t.btnRadius}}; background: transparent; color: {{t.primary}}; font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer; padding: 0 20px">Megnézem a Plusz csomagot</button>
+          </sc-if>
+          <span style="font-size: 12px; line-height: 1.45; color: {{t.muted}}">A Tudástár jelenlegi útmutatói, cikkei és videói mindenkinek ingyenesek maradnak.</span>
+        </section>
+        <sc-if value="{{kbSearching}}" hint-placeholder-val="{{false}}">
+          <section aria-label="Találatok" style="background: {{t.surface}}; border: 1px solid {{t.border}}; border-radius: {{t.radius}}; padding: 6px 16px; display: flex; flex-direction: column">
+            <sc-for list="{{kbHits}}" as="kh" hint-placeholder-count="3">
+              <button type="button" onClick="{{kh.onOpen}}" style="width: 100%; min-height: 56px; border: none; border-top: 1px solid {{kh.divider}}; background: transparent; padding: 10px 0; display: flex; flex-direction: column; gap: 3px; text-align: left; font-family: inherit; cursor: pointer">
+                <span style="font-size: 12px; font-weight: 600; color: {{t.primary}}">{{kh.kind}}</span>
+                <span style="font-size: 15px; font-weight: 600; line-height: 1.35; color: {{t.text}}">{{kh.title}}</span>
+              </button>
+            </sc-for>
+            <sc-if value="{{kbNoHits}}" hint-placeholder-val="{{false}}">
+              <p style="margin: 0; padding: 12px 0; font-size: 14px; line-height: 1.45; color: {{t.muted}}">Erre nincs találat a Tudástárban. Ha a kérdésed a saját állapotodról szól, írj az orvosodnak, vagy kérj időpontot.</p>
+            </sc-if>
+            <p style="margin: 0; padding: 10px 0; border-top: 1px solid {{t.border}}; font-size: 12px; line-height: 1.45; color: {{t.muted}}">A kereső csak az orvos által jóváhagyott anyagokban keres. Választ nem fogalmaz, és nem ad személyre szóló tanácsot.</p>
+          </section>
+        </sc-if>
         <div style="display: flex; gap: 4px; padding: 4px; border-radius: 999px; background: {{t.track}}">
           <button type="button" onClick="{{showKbGuide}}" aria-pressed="{{segGuide.pressed}}" style="flex: 1 1 0; min-height: 44px; border: none; border-radius: 999px; background: {{segGuide.bg}}; color: {{segGuide.color}}; box-shadow: {{segGuide.shadow}}; font-family: inherit; font-size: 14px; font-weight: {{segGuide.weight}}; cursor: pointer">Útmutató</button>
           <button type="button" onClick="{{showKbArticles}}" aria-pressed="{{segArticles.pressed}}" style="flex: 1 1 0; min-height: 44px; border: none; border-radius: 999px; background: {{segArticles.bg}}; color: {{segArticles.color}}; box-shadow: {{segArticles.shadow}}; font-family: inherit; font-size: 14px; font-weight: {{segArticles.weight}}; cursor: pointer">Cikkek</button>
@@ -1067,6 +1230,7 @@ input, textarea { font-size: 16px !important; }
 
         <sc-if value="{{isLiliDocs}}" hint-placeholder-val="{{true}}">
           <div style="display: flex; flex-direction: column; gap: 16px">
+            <button type="button" onClick="{{openWhere}}" style="min-height: 44px; align-self: flex-start; border: none; background: none; padding: 0; color: {{t.primary}}; font-family: inherit; font-size: 14px; font-weight: 600; text-decoration: underline; cursor: pointer; text-align: left">Nem találsz egy leletet? Nézd meg, mit hol keress</button>
             <sc-if value="{{notLinked}}" hint-placeholder-val="{{false}}">
               <section style="border: 1px solid {{t.border}}; border-radius: {{t.radius}}; background: {{t.accentSoft}}; padding: 16px; display: flex; flex-direction: column; gap: 10px">
                 <span style="font-size: 15px; font-weight: 600; color: {{t.text}}">Még nem azonosítottunk</span>
@@ -1178,10 +1342,37 @@ input, textarea { font-size: 16px !important; }
                 </div>
               </sc-if>
             </section>
+            <section style="background: {{t.surface}}; border: 1px solid {{t.border}}; border-radius: {{t.radius}}; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+              <div style="display: flex; flex-direction: column; gap: 4px">
+                <span style="font-size: 15px; font-weight: 600; color: {{t.text}}">Adataim hordozása</span>
+                <span style="font-size: 13px; line-height: 1.45; color: {{t.muted}}">Egy csomagban viheted magaddal az adataidat: másik orvoshoz, kórházba vagy a saját gépedre. Te döntöd el, mi kerül bele.</span>
+              </div>
+              <sc-for list="{{expParts}}" as="xp" hint-placeholder-count="4">
+                <button type="button" onClick="{{xp.onToggle}}" aria-pressed="{{xp.pressed}}" style="width: 100%; min-height: 48px; border: none; background: transparent; padding: 4px 0; display: flex; align-items: center; gap: 12px; text-align: left; font-family: inherit; cursor: pointer">
+                  <span style="width: 24px; height: 24px; flex-shrink: 0; box-sizing: border-box; border-radius: 7px; border: 2px solid {{t.primary}}; background: {{xp.box}}; color: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="visibility: {{xp.vis}}"><path d="M5 12.5l4.5 4.5L19 7"></path></svg></span>
+                  <span style="display: flex; flex-direction: column; gap: 2px">
+                    <span style="font-size: 14px; font-weight: 600; color: {{t.text}}">{{xp.label}}</span>
+                    <span style="font-size: 12px; line-height: 1.4; color: {{t.muted}}">{{xp.desc}}</span>
+                  </span>
+                </button>
+              </sc-for>
+              <span style="font-size: 13px; font-weight: 600; color: {{t.text}}">Formátum</span>
+              <div style="display: flex; flex-wrap: wrap; gap: 8px">
+                <sc-for list="{{expFormats}}" as="xf" hint-placeholder-count="2">
+                  <button type="button" onClick="{{xf.onPick}}" aria-pressed="{{xf.pressed}}" style="min-height: 44px; border-radius: 999px; border: 1px solid {{xf.border}}; background: {{xf.bg}}; color: {{xf.color}}; font-family: inherit; font-size: 14px; font-weight: {{xf.weight}}; cursor: pointer; padding: 0 16px">{{xf.label}}</button>
+                </sc-for>
+              </div>
+              <span style="font-size: 12px; line-height: 1.45; color: {{t.muted}}">{{expFormatHint}}</span>
+              <button type="button" onClick="{{makeExport}}" disabled="{{expBtn.disabled}}" style="min-height: 50px; border: none; border-radius: {{t.btnRadius}}; background: {{expBtn.bg}}; color: {{expBtn.color}}; font-family: inherit; font-size: 15px; font-weight: 600; cursor: {{expBtn.cursor}}; padding: 0 20px">Csomag elkészítése</button>
+              <sc-if value="{{hasExpResult}}" hint-placeholder-val="{{false}}">
+                <p role="status" style="margin: 0; padding: 12px 14px; border-radius: 12px; background: {{t.accentSoft}}; font-size: 13px; line-height: 1.45; color: {{t.text}}">{{expResult}}</p>
+              </sc-if>
+            </section>
             <div role="note" style="padding: 12px 14px; border-radius: 12px; background: {{t.accentSoft}}; display: flex; gap: 10px; align-items: flex-start; font-size: 13px; line-height: 1.45; color: {{t.text}}">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="{{t.primary}}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0; margin-top: 1px"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v6M12 7.5v.5"></path></svg>
               <span>A Mappád kiegészíti az EESZT-t, nem helyettesíti: a szolgáltatók által feltöltött hivatalos dokumentumaid az EgészségAblakban is elérhetők.</span>
             </div>
+            <button type="button" onClick="{{openWhere}}" style="min-height: 44px; align-self: flex-start; border: none; background: none; padding: 0; color: {{t.primary}}; font-family: inherit; font-size: 14px; font-weight: 600; text-decoration: underline; cursor: pointer; text-align: left">Hol találom? Eligazító az EESZT-hez és az EgészségAblakhoz</button>
             <h2 style="margin: 4px 0 0; font-size: 12px; font-weight: 600; letter-spacing: {{t.sectionSpacing}}; text-transform: uppercase; color: {{t.muted}}">Hozzáférési napló</h2>
             <div style="background: {{t.surface}}; border: 1px solid {{t.border}}; border-radius: {{t.radius}}; padding: 4px 16px; display: flex; flex-direction: column">
               <sc-for list="{{accessLog}}" as="lg" hint-placeholder-count="3">
@@ -1218,6 +1409,24 @@ input, textarea { font-size: 16px !important; }
               </p>
             </sc-if>
 
+            <h2 style="margin: 12px 0 0; font-size: 12px; font-weight: 600; letter-spacing: {{t.sectionSpacing}}; text-transform: uppercase; color: {{t.muted}}">Csomagom</h2>
+            <sc-for list="{{plans}}" as="pl" hint-placeholder-count="2">
+              <section style="border: 2px solid {{pl.border}}; border-radius: {{t.radius}}; background: {{t.surface}}; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px">
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px">
+                  <span style="font-size: 16px; font-weight: 600; color: {{t.text}}">{{pl.name}}</span>
+                  <span style="font-size: 14px; font-weight: 600; color: {{t.primary}}">{{pl.price}}</span>
+                </div>
+                <span style="font-size: 13px; line-height: 1.5; color: {{t.muted}}">{{pl.text}}</span>
+                <span style="font-size: 13px; font-weight: 600; color: {{t.text}}">{{pl.state}}</span>
+                <sc-if value="{{pl.hasAction}}" hint-placeholder-val="{{false}}">
+                  <button type="button" onClick="{{pl.onAction}}" style="min-height: 48px; border: 1px solid {{t.primary}}; border-radius: {{t.btnRadius}}; background: transparent; color: {{t.primary}}; font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer; padding: 0 20px">{{pl.action}}</button>
+                </sc-if>
+              </section>
+            </sc-for>
+            <p style="margin: 0; font-size: 12px; line-height: 1.45; color: {{t.muted}}">Az orvosi ellátás, a sürgős esetek kezelése és az alapvető egészségügyi tájékoztatás nem függ a csomagtól. Feltételek: [előfizetési, lemondási és elállási feltételek]. Demó: nem történik fizetés.</p>
+            <sc-if value="{{hasPlanNote}}" hint-placeholder-val="{{false}}">
+              <p role="status" style="margin: 0; padding: 12px 14px; border-radius: 12px; background: {{t.accentSoft}}; font-size: 13px; line-height: 1.45; color: {{t.text}}">{{planNote}}</p>
+            </sc-if>
             <h2 style="margin: 12px 0 0; font-size: 12px; font-weight: 600; letter-spacing: {{t.sectionSpacing}}; text-transform: uppercase; color: {{t.muted}}">Értesítések</h2>
             <div style="background: {{t.surface}}; border: 1px solid {{t.border}}; border-radius: {{t.radius}}; padding: 2px 6px 2px 16px; display: flex; flex-direction: column">
               <sc-for list="{{notifRows}}" as="nr" hint-placeholder-count="3">
@@ -1260,6 +1469,7 @@ input, textarea { font-size: 16px !important; }
             <p style="margin: 0; font-size: 12px; line-height: 1.45; color: {{t.muted}}">Életszakasz váltásakor az előzőhöz kötött emlékeztetők azonnal leállnak.</p>
 
             <h2 style="margin: 12px 0 0; font-size: 12px; font-weight: 600; letter-spacing: {{t.sectionSpacing}}; text-transform: uppercase; color: {{t.muted}}">Adatvédelem</h2>
+            <button type="button" onClick="{{openPrivacy}}" style="min-height: 48px; border: 1px solid {{t.primary}}; border-radius: {{t.btnRadius}}; background: transparent; color: {{t.primary}}; font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer; padding: 0 20px">Adatvédelmi címke megnyitása</button>
             <div style="background: {{t.surface}}; border: 1px solid {{t.border}}; border-radius: {{t.radius}}; padding: 2px 6px 2px 16px; display: flex; flex-direction: column">
               <sc-for list="{{consentRows}}" as="cr" hint-placeholder-count="5">
                 <div style="padding: 10px 0; border-top: 1px solid {{cr.divider}}; display: flex; align-items: center; gap: 10px">
@@ -1284,13 +1494,10 @@ input, textarea { font-size: 16px !important; }
               <button type="button" onClick="{{requestExport}}" style="flex: 1 1 0; min-height: 46px; border: 1px solid {{t.primary}}; border-radius: {{t.btnRadius}}; background: transparent; color: {{t.primary}}; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; padding: 0 12px">Adataim letöltése</button>
               <button type="button" onClick="{{askDelete}}" style="flex: 1 1 0; min-height: 46px; border: 1px solid {{t.border}}; border-radius: {{t.btnRadius}}; background: transparent; color: {{t.text}}; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; padding: 0 12px">Fiókom törlése</button>
             </div>
-            <sc-if value="{{exportRequested}}" hint-placeholder-val="{{false}}">
-              <p role="status" style="margin: 0; font-size: 13px; line-height: 1.45; color: {{t.primary}}">Kérésed rögzítettük: a letöltési csomagot [X] napon belül e-mailben küldjük.</p>
-            </sc-if>
             <sc-if value="{{deleteConfirm}}" hint-placeholder-val="{{false}}">
               <section aria-label="Fiók törlése" style="border: 1px solid {{t.primary}}; border-radius: {{t.radius}}; background: {{t.surface}}; padding: 16px; display: flex; flex-direction: column; gap: 10px">
                 <span style="font-size: 15px; font-weight: 600; color: {{t.text}}">Biztosan törlöd a fiókodat?</span>
-                <p style="margin: 0; font-size: 13px; line-height: 1.5; color: {{t.text}}">A Mappádba feltöltött dokumentumaid is törlődnek, ezért előtte töltsd le őket. A rendelő által vezetett egészségügyi dokumentációt a jogszabályban előírt ideig megőrizzük.</p>
+                <p style="margin: 0; font-size: 13px; line-height: 1.5; color: {{t.text}}">A Mappádba feltöltött dokumentumaid is törlődnek, ezért előtte készíts róluk csomagot a Hozzáférések fülön, az „Adataim hordozása” résznél. A rendelő által vezetett egészségügyi dokumentációt a jogszabályban előírt ideig megőrizzük. Ha van Plusz csomagod, a fiók törlésével megszűnik.</p>
                 <div style="display: flex; gap: 8px">
                   <button type="button" onClick="{{confirmDelete}}" style="flex: 1 1 0; min-height: 46px; border: none; border-radius: {{t.btnRadius}}; background: {{t.primary}}; color: #FFFFFF; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; padding: 0 12px">Törlés kérése</button>
                   <button type="button" onClick="{{cancelDelete}}" style="flex: 1 1 0; min-height: 46px; border: 1px solid {{t.border}}; border-radius: {{t.btnRadius}}; background: transparent; color: {{t.text}}; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; padding: 0 12px">Mégse</button>
@@ -1317,7 +1524,7 @@ input, textarea { font-size: 16px !important; }
         </div>
         <div role="note" style="flex-shrink: 0; margin: 12px 16px 0; padding: 10px 12px; border-radius: 12px; background: {{t.accentSoft}}; display: flex; gap: 10px; align-items: flex-start; font-size: 13px; line-height: 1.45; color: {{t.text}}">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="{{t.primary}}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0; margin-top: 1px"><path d="M12 8v5M12 16.5v.5M10.3 3.9 2.6 17a2 2 0 0 0 1.7 3h15.4a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"></path></svg>
-          <span>Az üzenetek nem sürgős esetekre valók: sürgős esetben hívd a 112-t. Munkanapokon [X] órán belül válaszolunk.</span>
+          <span>Az üzenetek nem sürgős esetekre valók: sürgős esetben hívd a 112-t. {{msgSla}}</span>
         </div>
         <div style="flex: 1 1 0; min-height: 0; overflow-y: auto; display: flex; flex-direction: column-reverse; padding: 12px 16px">
           <div style="display: flex; flex-direction: column; gap: 12px">
@@ -1950,7 +2157,8 @@ const LANG = {
     noPass: 'Jelszót nem kérünk: a telefonodra küldött kóddal lépsz be. A TAJ-számodat itt nem kérjük, arra csak az első vizitnél lesz szükség.',
     sendCode: 'Kódot kérek', back: 'Vissza', codeTitle: 'Írd be a kódot',
     codeLead: '6 jegyű kódot küldtünk SMS-ben erre a számra:',
-    codeDemo: 'Demó: nem megy ki SMS, bármilyen 6 számjegy megfelel.', enter: 'Belépés'
+    codeDemo: 'Demó: nem megy ki SMS, bármilyen 6 számjegy megfelel.', enter: 'Belépés',
+    privacyLink: 'Hogyan kezeljük az adataidat?'
   },
   en: {
     navHome: 'Home', navBook: 'Booking', navKb: 'Library', navForum: 'Community', navMap: 'My folder',
@@ -1965,9 +2173,108 @@ const LANG = {
     noPass: 'No password needed: you sign in with a code sent to your phone. We do not ask for your social security (TAJ) number here; it is only needed at your first visit.',
     sendCode: 'Send me a code', back: 'Back', codeTitle: 'Enter the code',
     codeLead: 'We sent a 6-digit code by text message to:',
-    codeDemo: 'Demo: no text message is sent, any 6 digits will work.', enter: 'Sign in'
+    codeDemo: 'Demo: no text message is sent, any 6 digits will work.', enter: 'Sign in',
+    privacyLink: 'How we handle your data (in Hungarian)'
   }
 };
+
+// A Plusz csomag tervezett tartalma: javaslat, az orvos dönt róla. Meglévő, biztonsági jellegű tartalom nem kerülhet ide.
+const PLUS_ITEMS = [
+  ['Szülésfelkészítő sorozat', 'Több részes, elmélyítő videósorozat: [részek száma] rész.'],
+  ['Változókori életmódprogram', 'Heti anyagok alvásról, mozgásról, étkezésről: [hossz].'],
+  ['Élő kérdezz-felelek', 'Havonta egyszer, általános kérdésekre: [időpont]. Személyes orvosi tanácsot nem helyettesít.']
+];
+
+// Keresés a Tudástárban: egyszerű szókeresés a jóváhagyott tartalomban, ékezetektől függetlenül. Nem generál választ.
+const kbNorm = (x) => String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+const kbSearch = (query) => {
+  const q = kbNorm(query).trim();
+  if (q.length < 2) return { active: false, list: [] };
+  const words = q.split(/\s+/);
+  const hit = (text) => { const n = kbNorm(text); return words.every((w) => n.indexOf(w) >= 0); };
+  const list = [];
+  ARTICLES.forEach((a) => {
+    if (hit([a.title, a.short, a.lead, a.sections.map((x) => x.join(' ')).join(' '), a.watch.join(' ')].join(' '))) list.push({ kind: 'Cikk', title: a.title, go: { kbView: 'articles', articleId: a.id } });
+  });
+  TOPIC_ORDER.forEach((k) => {
+    const g = GUIDE[k];
+    if (hit([g.title, g.intro, g.tips.map((x) => x.join(' ')).join(' '), g.faq.map((x) => x.join(' ')).join(' ')].join(' '))) list.push({ kind: 'Útmutató', title: g.title, go: { kbView: 'guide', topic: k, openFaq: null } });
+  });
+  VIDEOS.forEach((v) => {
+    if (hit(v.title + ' ' + v.desc)) list.push({ kind: 'Videó', title: v.title, go: { kbView: 'videos', videoId: v.id } });
+  });
+  return { active: true, list: list.slice(0, 8) };
+};
+
+// „Hol találom?” eligazító: [mit keresel, hol (app = ebben az appban), magyarázat, opcionális [gombfelirat, állapot]]
+const WHERE_ROWS = [
+  ['A Hanna Health-nél készült leleteim', 'app', 'A rendelő a vizsgálat után a Mappádba teszi, és értesítést kapsz róla. A rendelő a jogszabály szerint az EESZT-be is feltölti, így ott is megtalálod.', ['Mappám megnyitása', { tab: 'lili', liliView: 'docs' }]],
+  ['Papíron kapott vagy külföldi leletem', 'app', 'Fotózd le vagy töltsd fel a Mappádba, és döntsd el, megosztod-e az orvosoddal. Az EESZT-be ez nem kerül be.', ['Feltöltés a Mappámba', { tab: 'lili', liliView: 'docs' }]],
+  ['Máshol készült leleteim, zárójelentéseim', 'EESZT · EgészségAblak', 'Az állami és a magánszolgáltatók által feltöltött dokumentumaid az EESZT Lakossági Portálon és az EgészségAblak alkalmazásban érhetők el.'],
+  ['Receptjeim és beutalóim', 'EESZT · EgészségAblak', 'Az eRecept és az eBeutaló az állami rendszerben van. Ebben az appban nem látszik.'],
+  ['Oltásaim', 'EgészségAblak', 'Az oltási igazolványod az EgészségAblak alkalmazásban érhető el.'],
+  ['A várandósgondozási kiskönyvem', 'EgészségAblak', 'A digitális várandósgondozási kiskönyv az EgészségAblakban van. A Mappád ezt nem váltja ki: a saját példányaid és a rendelő leletei kerülnek ide.'],
+  ['Időpont a Hanna Health-hez', 'app', 'Itt foglalhatsz, helyezhetsz át és mondhatsz le időpontot.', ['Időpontfoglalás', { tab: 'booking', step: 'service', serviceId: null, slot: null, reschedId: null }]],
+  ['Időpont állami szakrendelésre', 'EgészségAblak', 'Egyes járóbeteg-szakrendelésekre az állami rendszerben lehet időpontot foglalni; ez nem ebben az appban történik.'],
+  ['Általános egészségügyi kérdés telefonon', 'Egészségvonal · 1812', 'Éjjel-nappal hívható tájékoztató vonal. Vészhelyzetben a 112-t hívd.'],
+  ['Kérdés az orvosomhoz', 'app', 'Azonosított páciensként írhatsz az orvosodnak. Nem sürgősségi csatorna.', ['Üzenetek megnyitása', { tab: 'msgs' }]]
+];
+
+// Tünetnapló: [kulcs, megnevezés]. A listát az orvos hagyja jóvá; a napló nem pontoz és nem értékel.
+const DIARY_SYMPTOMS = [
+  ['hot', 'Hőhullám'], ['night', 'Éjszakai izzadás'], ['sleep', 'Alvászavar'],
+  ['mood', 'Hangulatingadozás'], ['joint', 'Ízületi fájdalom'], ['bleed', 'Rendszertelen vérzés']
+];
+const DIARY_LEVELS = ['nincs', 'enyhe', 'közepes', 'erős'];
+const diarySummary = (diary) => {
+  const weeks = diary.slice(0, 4);
+  const rows = DIARY_SYMPTOMS.map((d) => {
+    const hit = weeks.filter((w) => w.vals[d[0]] > 0);
+    const max = hit.reduce((a, w) => Math.max(a, w.vals[d[0]]), 0);
+    return [d[1], hit.length ? hit.length + ' hétből ' + weeks.length + '-ből, legfeljebb ' + DIARY_LEVELS[max] : 'nem jelölted'];
+  });
+  return rows.map((r, i) => [r[0], r[1].replace(/^(\d+) hétből (\d+)-ből/, '$2 hétből $1 héten')]);
+};
+
+// Adatvédelmi címke. Minden új adatkör, külső szolgáltató vagy MI-funkció ide is bekerül, különben a címke nem igaz.
+const LABEL_NEVER = [
+  'Nem adjuk el az adataidat, és nem adjuk át hirdetőnek, biztosítónak vagy munkáltatónak.',
+  'Az appban nincs hirdetés, és nincs benne harmadik féltől származó hirdetési vagy követő kód.',
+  'Az értesítések nem írják ki a vizsgálat vagy a lelet nevét, a bankszámlakivonaton csak „Hanna Health – foglalás” áll.',
+  'A kártyaadataidat nem látjuk és nem tároljuk.'
+];
+// [megnevezés, mit jelent, ki látja, meddig]
+const LABEL_ROWS = [
+  ['Fiókadatok', 'Név, e-mail-cím, telefonszám. A TAJ-számodat csak az első vizitnél kérjük.', 'Az orvos és az adminisztrátor.', 'A fiókod törléséig.'],
+  ['Időpontok és fizetés', 'Foglalások, lemondások, az előleg állapota, számlák.', 'Az orvos és az adminisztrátor. A kártyaadatot csak a fizetési szolgáltató kezeli.', 'A számviteli szabályok szerinti ideig: [megőrzési idő].'],
+  ['Előfizetés (Plusz csomag)', 'Melyik csomagod van, mikor indult, a terhelések és a számlák.', 'Az orvos és az adminisztrátor. A kártyaadatot az ismétlődő fizetéshez is csak a fizetési szolgáltató tárolja.', 'A számviteli szabályok szerinti ideig: [megőrzési idő].'],
+  ['Orvosi üzenetek', 'Amit az orvosodnak írsz, és amit ő válaszol.', 'Csak az orvos; távollétében a kijelölt helyettes orvos. Az adminisztrátor nem látja.', '[megőrzési idő]'],
+  ['Vizit előtti kérdőív és beleegyező nyilatkozat', 'A vizsgálat előtt megadott válaszaid.', 'Csak az orvos. Az adminisztrátor csak azt látja, hogy kitöltötted-e.', '[megőrzési idő]'],
+  ['Tünetnapló', 'A változókori tüneteidről vezetett heti bejegyzések és megjegyzések.', 'Csak te. Az orvos csak az összefoglalót, és csak akkor, ha megosztod; a megjegyzéseidet nem. Az adminisztrátor nem látja.', 'Amíg nem törlöd.'],
+  ['Mappám: a saját dokumentumaid', 'Az általad feltöltött leletek, képek.', 'Csak te. Az orvos csak azt, amit dokumentumonként megosztasz vele; bármikor visszavonhatod.', 'Amíg nem törlöd.'],
+  ['A rendelő által kiadott leletek', 'Amit a rendelő tesz a Mappádba.', 'Te, az orvos és az erre jogosult adminisztrátor.', 'A rendelő jogszabály szerinti megőrzési idejéig: [megőrzési idő].'],
+  ['Kapcsolat az EESZT-vel', 'Az app nem kapcsolódik az állami rendszerhez: onnan semmit nem olvas ki, és oda semmit nem tölt fel.', 'A rendelő a saját orvosi szoftveréből teljesíti az EESZT-be történő jelentést, ahogy a jogszabály előírja.', 'Nem alkalmazható.'],
+  ['MI-segítség az orvosnak', 'Az orvos kérhet gépi vázlatot a válaszához. A Tudástár keresője nem MI: csak a jóváhagyott anyagokban keres.', 'Jelenleg kikapcsolva. Ha a rendelő bekapcsolja, a vázlathoz az üzeneted szövegét egy külső szolgáltató ([MI-szolgáltató]) dolgozza fel; erről előre értesítünk, és a hozzájárulásodat kérjük. Minden választ az orvos néz át és ő küld el.', 'A szolgáltató nem őrzi meg és nem használja tanításra: [szerződéses feltétel].'],
+  ['Életszakasz és személyre szabás', 'Melyik életszakaszt választottad, mit jelöltél megnézettnek.', 'Csak az app használja a tartalom rendezéséhez. Kikapcsolható.', 'A kikapcsolásig vagy a fiókod törléséig.'],
+  ['Közösség', 'A becenevedhez kötött kérdéseid és válaszaid.', 'Minden csatlakozott tag a beceneveddel; a moderátor is. Nem névtelen: a rendelő számára a fiókodhoz köthető.', 'Amíg nem törlöd vagy ki nem lépsz.'],
+  ['Visszajelzés', 'A vizit utáni értékelésed.', 'A rendelő név nélkül, összesítve látja.', '[megőrzési idő]']
+];
+const LABEL_VENDORS = [
+  ['[fizetési szolgáltató]', 'A bankkártyás fizetést bonyolítja. A kártyaadatot ő kezeli.'],
+  ['[számlázóprogram]', 'A számlát állítja ki a nevedre.'],
+  ['[SMS- és e-mail-szolgáltató]', 'A belépőkódot és az értesítéseket küldi.'],
+  ['[tárhelyszolgáltató]', 'Az adatokat tárolja, az Európai Unión belül: [tárolás helye].']
+];
+
+// Az „Adataim hordozása” csomag részei. Új adatkör (pl. tünetnapló) ide kerül, hogy az export mindig teljes legyen.
+const EXP_PARTS = [
+  { key: 'docs', label: 'Dokumentumaim', desc: (s) => s.docs.length + ' dokumentum a Mappádból', short: (s) => s.docs.length + ' dokumentum' },
+  { key: 'profile', label: 'Alapadataim', desc: () => 'Név, elérhetőség, a megadott egészségügyi alapadatok és a csomagod', short: () => 'alapadatok' },
+  { key: 'appts', label: 'Időpontjaim', desc: (s) => s.appts.length + ' közelgő időpont', short: (s) => s.appts.length + ' időpont' },
+  { key: 'diary', label: 'Tünetnaplóm', when: (s) => s.diary.length > 0 && (s.mode === 'meno' || s.diary.length > 3), desc: (s) => s.diary.length + ' heti bejegyzés, megjegyzésekkel', short: (s) => s.diary.length + ' naplóbejegyzés' },
+  { key: 'msgs', label: 'Üzeneteim az orvossal', desc: (s) => s.msgs.length + ' üzenet', short: (s) => s.msgs.length + ' üzenet' }
+];
+const expChosen = (s) => EXP_PARTS.filter((p) => (!p.when || p.when(s)) && s.expParts[p.key] && !(p.key === 'msgs' && !s.linked));
 
 class Component extends DCLogic {
   constructor(...args) {
@@ -1977,6 +2284,13 @@ class Component extends DCLogic {
       themeOpen: false,
       onboard: 'welcome', obMode: 'register', regName: '', regEmail: '', regPhone: '', regAccept: false, regCode: '',
       linked: false, linkCode: '', mapUnlocked: false, payAccept: false, payMethod: 'apple',
+      privacyOpen: false, whereOpen: false, kbQuery: '', plan: 'basic', planNote: '',
+      diaryOpen: false, diaryDraft: {}, diaryNote: '', diaryShare: false, diaryMsg: '',
+      diary: [
+        { when: 'nov. 30. – dec. 6.', vals: { hot: 2, night: 2, sleep: 3, mood: 1, joint: 0, bleed: 0 }, note: '' },
+        { when: 'nov. 23–29.', vals: { hot: 2, night: 1, sleep: 2, mood: 1, joint: 1, bleed: 0 }, note: '' },
+        { when: 'nov. 16–22.', vals: { hot: 1, night: 1, sleep: 2, mood: 0, joint: 0, bleed: 1 }, note: 'Rendszertelenebb, mint eddig.' }
+      ],
       lang: 'hu', reschedId: null, prepId: null, prepReason: '', prepLmp: '', prepMeds: '', prepQ: '', prepConsent: false,
       apptNote: '', waitlist: false, fbScore: 0, fbSent: false, chan: { push: true, sms: true, email: false },
       inbox: [
@@ -1995,6 +2309,7 @@ class Component extends DCLogic {
       notif: { appt: true, stage: true, forum: false, msg: true, doc: true, change: true },
       consents: { personal: true, news: false, stats: false },
       exportRequested: false,
+      expParts: { docs: true, profile: true, appts: true, diary: true, msgs: false }, expFormat: 'pdf', expResult: '',
       deleteStep: null,
       tab: 'home',
       unread: true,
@@ -2118,13 +2433,14 @@ class Component extends DCLogic {
 
   renderVals() {
     const s = this.state;
-    const v = THEMES[s.variant] ? s.variant : (THEMES[this.props.variant] ? this.props.variant : 'holdciklus');
+    const v = THEMES[s.variant] ? s.variant : (THEMES[this.props.variant] ? this.props.variant : 'granatalma');
     const t = THEMES[v];
     const personal = !!s.consents.personal;
     const mode = personal && MODES[s.mode] ? s.mode : 'gyn';
     const M = MODES[mode];
     const set = (patch) => this.setState(patch);
-    const go = (tab, extra) => () => set(Object.assign({ tab: tab, themeOpen: false, modeOpen: false, reschedId: null }, extra || {}));
+    const kbHitsRaw = kbSearch(s.kbQuery);
+    const go = (tab, extra) => () => set(Object.assign({ tab: tab, themeOpen: false, modeOpen: false, reschedId: null, diaryOpen: false }, extra || {}));
     const chip = (on) => (on
       ? { bg: t.primary, color: '#FFFFFF', border: t.primary, weight: '600', pressed: 'true' }
       : { bg: t.surface, color: t.text, border: t.border, weight: '500', pressed: 'false' });
@@ -2369,6 +2685,100 @@ class Component extends DCLogic {
       fbScores: [1, 2, 3, 4, 5].map((n) => Object.assign({ n: String(n), aria: n + ' az 5-ből' }, chip(s.fbScore === n), { onPick: () => set({ fbScore: n }) })),
       fbSend: btnOn(s.fbScore > 0),
       sendFeedback: () => { if (this.state.fbScore > 0) set({ fbSent: true }); },
+      privacyOpen: !!s.privacyOpen,
+      // Csomagok: az orvosi ellátás és a biztonsági információ soha nem függ a csomagtól.
+      isBasic: s.plan !== 'plus', plusTag: s.plan === 'plus' ? 'A csomagod része' : 'Plusz csomaggal',
+      plusItems: PLUS_ITEMS.map((x) => ({ title: x[0], text: x[1] })),
+      goPlan: go('lili', { liliView: 'data', planNote: '' }),
+      msgSla: s.plan === 'plus' ? 'Plusz csomagoddal munkanapokon [Y] órán belül válaszolunk.' : 'Munkanapokon [X] órán belül válaszolunk.',
+      plans: [
+        {
+          name: 'Alap', price: 'ingyenes', border: s.plan !== 'plus' ? t.primary : t.border,
+          text: 'Időpontfoglalás, Mappám, a teljes Tudástár, közösség, üzenet az orvosnak [X] órás válaszidővel.',
+          state: s.plan !== 'plus' ? 'Ez a jelenlegi csomagod.' : 'Bármikor visszaválthatsz.', hasAction: false, action: '', onAction: () => {}
+        },
+        {
+          name: 'Plusz', price: '[ár] / hó', border: s.plan === 'plus' ? t.primary : t.border,
+          text: 'Minden, ami az Alapban, és: elmélyítő tartalmak, havi élő kérdezz-felelek, gyorsabb válasz az üzenetekre ([Y] óra).',
+          state: s.plan === 'plus' ? 'Ez a jelenlegi csomagod. Következő terhelés: [dátum].' : 'Havonta lemondható.',
+          hasAction: true, action: s.plan === 'plus' ? 'Plusz csomag lemondása' : 'Plusz csomag kipróbálása (demó)',
+          onAction: () => {
+            const st = this.state;
+            const on = st.plan !== 'plus';
+            this.setState({
+              plan: on ? 'plus' : 'basic',
+              planNote: on ? 'A Plusz csomag aktív. A fizetés a foglalásnál megismert fizetőoldalon történne; a kártyaadatot a fizetési szolgáltató kezeli.' : 'Lemondtad a Plusz csomagot. A már kifizetett időszak végéig aktív marad: [dátum].',
+              inbox: [{ text: on ? 'A Plusz csomagod aktív.' : 'Lemondtad a Plusz csomagot.', time: 'most', needLinked: false }].concat(st.inbox)
+            });
+          }
+        }
+      ],
+      hasPlanNote: !!s.planNote, planNote: s.planNote,
+      kbQuery: s.kbQuery, onKbQuery: (e) => set({ kbQuery: e.target.value }),
+      kbSearching: kbHitsRaw.active, kbNoHits: kbHitsRaw.active && kbHitsRaw.list.length === 0,
+      kbHits: kbHitsRaw.list.map((h, i) => ({
+        kind: h.kind, title: h.title, divider: i === 0 ? 'transparent' : t.border,
+        onOpen: () => this.setState(Object.assign({ tab: 'kb', kbQuery: '', themeOpen: false, modeOpen: false }, h.go))
+      })),
+      whereOpen: !!s.whereOpen, openWhere: () => set({ whereOpen: true }), closeWhere: () => set({ whereOpen: false }),
+      whereRows: WHERE_ROWS.map((w) => {
+        const here = w[1] === 'app';
+        return {
+          what: w[0], where: here ? 'Ebben az appban' : w[1], hint: w[2],
+          tagBg: here ? t.primary : t.accentSoft, tagColor: here ? '#FFFFFF' : t.text,
+          hasAction: !!w[3], action: w[3] ? w[3][0] : '',
+          onAction: w[3] ? () => this.setState(Object.assign({ whereOpen: false, themeOpen: false, modeOpen: false, diaryOpen: false }, w[3][1])) : () => {}
+        };
+      }),
+      // Tünetnapló (változókor): csak rögzít és összesít, nem értékel.
+      showDiaryCard: s.mode === 'meno' || s.diary.length > 3,
+      diaryCard: {
+        title: s.diary.length ? 'Utolsó bejegyzés: ' + s.diary[0].when : 'Még nincs bejegyzésed',
+        sub: s.diaryShare && s.linked ? 'Az összefoglalót megosztod az orvosoddal a vizit előtt.' : 'Csak te látod. A vizit előtt megoszthatod az orvosoddal.'
+      },
+      openDiary: () => set({ diaryOpen: true, diaryMsg: '', tab: 'home' }), closeDiary: () => set({ diaryOpen: false }),
+      diarySymptoms: DIARY_SYMPTOMS.map((d) => {
+        const cur = s.diaryDraft[d[0]] || 0;
+        const o = { label: d[1] };
+        [0, 1, 2, 3].forEach((i) => {
+          const c = chip(cur === i);
+          o['on' + i] = () => this.setState({ diaryDraft: Object.assign({}, this.state.diaryDraft, { [d[0]]: i }), diaryMsg: '' });
+          o['p' + i] = c.pressed; o['b' + i] = c.border; o['bg' + i] = c.bg; o['c' + i] = c.color; o['w' + i] = c.weight;
+        });
+        return o;
+      }),
+      diaryNote: s.diaryNote, onDiaryNote: (e) => set({ diaryNote: e.target.value }),
+      saveDiary: () => {
+        const st = this.state;
+        const vals = {};
+        DIARY_SYMPTOMS.forEach((d) => { vals[d[0]] = st.diaryDraft[d[0]] || 0; });
+        this.setState({
+          diary: [{ when: 'ez a hét', vals: vals, note: st.diaryNote.trim() }].concat(st.diary.filter((x) => x.when !== 'ez a hét')),
+          diaryDraft: {}, diaryNote: '', diaryMsg: 'Elmentve. A bejegyzést a hét végéig bármikor felülírhatod.'
+        });
+      },
+      hasDiaryMsg: !!s.diaryMsg, diaryMsg: s.diaryMsg,
+      diarySum: { period: 'az utolsó ' + Math.min(4, s.diary.length) + ' hét' },
+      diarySumRows: diarySummary(s.diary).map((x) => ({ label: x[0], value: x[1] })),
+      diaryEntries: s.diary.map((x, i) => ({
+        when: x.when, divider: i === 0 ? 'transparent' : t.border,
+        text: (DIARY_SYMPTOMS.filter((d) => x.vals[d[0]] > 0).map((d) => d[1].toLowerCase() + ': ' + DIARY_LEVELS[x.vals[d[0]]]).join(' · ') || 'Nem jelöltél tünetet.') + (x.note ? ' · Megjegyzés: ' + x.note : '')
+      })),
+      diaryCanShare: !!s.linked,
+      diaryShare: { pressed: s.diaryShare && s.linked ? 'true' : 'false', box: s.diaryShare && s.linked ? t.primary : 'transparent', vis: s.diaryShare && s.linked ? 'visible' : 'hidden' },
+      toggleDiaryShare: () => {
+        const st = this.state;
+        if (!st.linked) return;
+        this.setState({ diaryShare: !st.diaryShare, accessLog: addLog(st, st.diaryShare ? 'Visszavontad a tünetnapló-összefoglaló megosztását' : 'Megosztottad a tünetnapló összefoglalóját Dr. Schmek Lilian Hannával') });
+      },
+      diaryShareHint: !s.linked
+        ? 'Megosztani azonosítás után tudod: az első viziten összekötjük a fiókodat.'
+        : (s.diaryShare ? 'Az orvosod csak az összefoglalót látja, a megjegyzéseidet nem. Bármikor visszavonhatod.' : 'Amíg nem osztod meg, a naplót csak te látod.'),
+      prepDiary: !!s.linked && s.diary.length > 0 && (s.mode === 'meno' || s.diary.length > 3),
+      openPrivacy: () => set({ privacyOpen: true }), closePrivacy: () => set({ privacyOpen: false }),
+      labelNever: LABEL_NEVER.map((x) => ({ text: x })),
+      labelRows: LABEL_ROWS.map((x) => ({ title: x[0], what: x[1], who: x[2], keep: x[3] })),
+      labelVendors: LABEL_VENDORS.map((x) => ({ name: x[0], what: x[1] })),
       langs: [['hu', 'Magyar'], ['en', 'English']].map((l) => Object.assign({ label: l[1] }, chip(s.lang === l[0]), { onPick: () => set({ lang: l[0] }) })),
       L: LANG[s.lang] || LANG.hu
     };
@@ -2598,7 +3008,32 @@ class Component extends DCLogic {
       joinForum: () => { if (this.state.joinAge && this.state.joinRules) set({ forumJoined: true }); },
       stageSw: sw(!!s.showStage), toggleStage: () => set({ showStage: !this.state.showStage }),
       notifRows: notifRows, chanRows: chanRows, consentRows: consentRows,
-      requestExport: () => set({ exportRequested: true }), exportRequested: !!s.exportRequested,
+      requestExport: () => set({ exportRequested: true, liliView: 'access', expResult: '' }), exportRequested: !!s.exportRequested,
+      expParts: EXP_PARTS.filter((p) => !p.when || p.when(s)).map((p) => {
+        const locked = p.key === 'msgs' && !s.linked;
+        const on = !locked && !!s.expParts[p.key];
+        return {
+          label: p.label, desc: locked ? 'Azonosítás után érhető el.' : p.desc(s), pressed: on ? 'true' : 'false',
+          box: on ? t.primary : 'transparent', vis: on ? 'visible' : 'hidden',
+          onToggle: () => { if (!locked) this.setState({ expParts: Object.assign({}, this.state.expParts, { [p.key]: !this.state.expParts[p.key] }), expResult: '' }); }
+        };
+      }),
+      expFormats: [['pdf', 'Olvasható (PDF)'], ['data', 'Géppel olvasható']].map((f) => Object.assign({ label: f[1] }, chip(s.expFormat === f[0]), { onPick: () => set({ expFormat: f[0], expResult: '' }) })),
+      expFormatHint: s.expFormat === 'pdf'
+        ? 'Kinyomtatható, bármelyik orvos el tudja olvasni.'
+        : 'Más rendszerbe betölthető adatcsomag. A formátumot az európai egészségügyi adattér (EHDS) 2027-ben véglegesedő előírásaihoz igazítjuk: [formátum].',
+      expBtn: btnOn(expChosen(s).length > 0),
+      makeExport: () => {
+        const st = this.state;
+        const parts = expChosen(st);
+        if (!parts.length) return;
+        const list = parts.map((p) => p.short(st)).join(', ');
+        this.setState({
+          expResult: 'A csomag elkészült (' + (st.expFormat === 'pdf' ? 'PDF' : 'géppel olvasható') + '): ' + list + '. A letöltés előtt újra azonosítanod kell magad (Face ID vagy PIN). Demó: valódi fájl nem készül.',
+          accessLog: addLog(st, 'Adatcsomagot készítettél: ' + list)
+        });
+      },
+      hasExpResult: !!s.expResult, expResult: s.expResult,
       askDelete: () => set({ deleteStep: 'confirm' }),
       cancelDelete: () => set({ deleteStep: null }),
       confirmDelete: () => set({ deleteStep: 'done' }),
@@ -2633,7 +3068,7 @@ class Component extends DCLogic {
       msgAria: s.unread ? 'Üzenetek az orvostól, új üzenet érkezett' : 'Üzenetek az orvostól',
       msgBtnBg: s.tab === 'msgs' ? t.accentSoft : 'transparent',
 
-      isHome: s.tab === 'home', isBooking: s.tab === 'booking', isKb: s.tab === 'kb',
+      isHome: s.tab === 'home' && !s.diaryOpen, isDiary: s.tab === 'home' && !!s.diaryOpen, isBooking: s.tab === 'booking', isKb: s.tab === 'kb',
       isForum: s.tab === 'forum', isLili: s.tab === 'lili' && !!s.mapUnlocked, isMsgs: s.tab === 'msgs' && !!s.linked,
       nav: { home: tabStyle('home'), booking: tabStyle('booking'), kb: tabStyle('kb'), forum: tabStyle('forum'), lili: tabStyle('lili') },
       goHome: go('home'),
@@ -2832,7 +3267,7 @@ class Component extends DCLogic {
     out.push(h(tag, props, children));
   }
 
-  var comp = new Component({ variant: 'holdciklus' });
+  var comp = new Component({ variant: 'granatalma' });
   var lastView = '';
   function draw() {
     var vals = comp.renderVals();
@@ -2840,7 +3275,7 @@ class Component extends DCLogic {
     build(root, {}, vals, out, null);
     preact.render(out[0], mount);
     var s = comp.state;
-    var view = [s.tab, s.kbView, s.videoId, s.articleId, s.forumView, s.threadId, s.liliView, s.step, s.onboard, s.mapUnlocked, s.linked].join('|');
+    var view = [s.tab, s.kbView, s.videoId, s.articleId, s.forumView, s.threadId, s.liliView, s.step, s.onboard, s.mapUnlocked, s.linked, s.diaryOpen].join('|');
     if (view !== lastView) {
       lastView = view;
       var screen = mount.querySelector("main > div");

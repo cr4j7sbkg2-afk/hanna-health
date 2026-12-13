@@ -35,3 +35,12 @@ A `rendelo.html` az orvosi és adminisztrátori felület kattintható prototípu
 Újraépítés: `node tools/build-phone.js source/Admin.dc.html rendelo.html desktop`
 
 A két felület nincs összekötve, és minden név és adat kitalált minta.
+
+## Ellenőrzés közzététel előtt
+
+- `node tools/check_app.js source/Main.dc.html` – a páciens-app logikai ellenőrzője (3 arculat × 5 életszakasz, plusz a fő folyamatok).
+- `node tools/check_admin.js source/Admin.dc.html` – a rendelői felület ellenőrzője (3 arculat × 2 szerepkör, jogosultságok érvényesítése).
+
+Mindkettőnek „ALL OK” sorral kell zárulnia. Új funkciónál a tesztet is bővíteni kell. A szkriptek a logikát ellenőrzik, a megjelenítést nem.
+
+Az alapértelmezett arculat a Gránátalma, a másik kettő (Holdciklus, Bölcső) a felületen átváltható.

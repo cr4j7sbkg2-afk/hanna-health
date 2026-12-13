@@ -116,7 +116,7 @@ const runtime = `
     out.push(h(tag, props, children));
   }
 
-  var comp = new Component({ variant: 'holdciklus' });
+  var comp = new Component({ variant: 'granatalma' });
   var lastView = '';
   function draw() {
     var vals = comp.renderVals();
@@ -124,7 +124,7 @@ const runtime = `
     build(root, {}, vals, out, null);
     preact.render(out[0], mount);
     var s = comp.state;
-    var view = [s.tab, s.kbView, s.videoId, s.articleId, s.forumView, s.threadId, s.liliView, s.step, s.onboard, s.mapUnlocked, s.linked].join('|');
+    var view = [s.tab, s.kbView, s.videoId, s.articleId, s.forumView, s.threadId, s.liliView, s.step, s.onboard, s.mapUnlocked, s.linked, s.diaryOpen].join('|');
     if (view !== lastView) {
       lastView = view;
       var screen = mount.querySelector(${JSON.stringify(desktop ? 'main' : 'main > div')});
@@ -165,7 +165,7 @@ button, label, input, textarea { touch-action: manipulation; }
 #app { height: 100vh; height: 100dvh; }
 /* iOS nagyít, ha egy beviteli mező betűmérete 16px alatti */
 input, textarea { font-size: 16px !important; }
-.boot { margin: 0; padding: calc(40px + env(safe-area-inset-top)) 24px 24px; font: 16px/1.5 -apple-system, system-ui, sans-serif; color: #26294F; text-align: center; }
+.boot { margin: 0; padding: calc(40px + env(safe-area-inset-top)) 24px 24px; font: 16px/1.5 -apple-system, system-ui, sans-serif; color: #6A1F33; text-align: center; }
 </style>
 </head>
 <body>
